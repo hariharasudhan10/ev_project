@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>EV-Bike Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+      width: 300px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-container">
+  <h2>EV-Bike Login</h2>
+  <input type="text" id="username" placeholder="Username" />
+  <input type="password" id="password" placeholder="Password" />
+  <div class="error" id="errorMsg">Invalid credentials!</div>
+  <button onclick="login()">Login</button>
+</div>
+
+<script>
+function login() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  fetch('http://localhost/EV_Bike_Simulation/backend/login.php', {
+    method: 'POST',
+    headers: {'Content-Type':'application/x-www-form-urlencoded'},
+    body: `username=${username}&password=${password}`
+  })
+  .then(res => res.text())
+  .then(data => {
+    if(data === 'success_donor') {
+      window.location.href = 'role_select.html?role=donor';
+    } else if(data === 'success_receiver') {
+      window.location.href = 'role_select.html?role=receiver';
+    } else {
+      document.getElementById('errorMsg').style.display = 'block';
+    }
+  })
+  .catch(err => console.error(err));
+}
+</script>
+
+</body>
+</html>

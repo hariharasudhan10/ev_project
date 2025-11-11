@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donor Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      padding: 20px; 
+      background: #f4f7fa;
+    }
+    h2 { 
+      text-align: center; 
+      color: #333; 
+    }
+    .chart-container { 
+      width: 90%; 
+      margin: 20px auto; 
+    }
+    input, button { 
+      padding: 10px; 
+      margin: 10px; 
+      font-size: 16px;
+    }
+    button {
+      background-color: #007bff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    p {
+      text-align: center;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>⚡ Donor Dashboard</h2>
+
+  <p>
+    Enter Voltage to Transfer (V): 
+    <input type="number" id="transferVoltage" value="12" min="0" max="100">
+    <button onclick="sendVoltage()">Transfer</button>
+  </p>
+
+  <div class="chart-container">
+    <canvas id="voltageChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <canvas id="currentChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <canvas id="socChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <canvas id="tempChart"></canvas>
+  </div>
+
+  <script>
+    // --- Functionality to simulate sending voltage ---
+    function sendVoltage() {
+      const voltage = document.getElementById("transferVoltage").value;
+      alert("Transferring " + voltage + "V to Receiver...");
+    }
+
+    // --- Chart configuration function ---
+    function createChart(ctx, label, yLabel, color) {
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: label,
+            data: [],
+            borderColor: color,
+            backgroundColor: color + "33",
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true },
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Time (s)' }
+            },
+            y: {
+              title: { display: true, text: yLabel },
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+
+    // --- Initialize Charts ---
+    const voltageChart = createChart(document.getElementById('voltageChart'), 'Voltage (V)', 'Voltage', '#007bff');
+    const currentChart = createChart(document.getElementById('currentChart'), 'Current (A)', 'Current', '#28a745');
+    const socChart = createChart(document.getElementById('socChart'), 'State of Charge (%)', 'SOC', '#ff9800');
+    const tempChart = createChart(document.getElementById('tempChart'), 'Temperature (°C)', 'Temperature', '#f44336');
+
+    let time = 0;
+
+    // --- Simulate live data updates ---
+    setInterval(() => {
+      time += 1;
+      const voltage = 12 + Math.random() * 2;
+      const current = 5 + Math.random() * 1;
+      const soc = 100 - time * 0.2 + Math.random();
+      const temp = 30 + Math.random() * 5;
+
+      // Update charts
+      [voltageChart, currentChart, socChart, tempChart].forEach(chart => {
+        chart.data.labels.push(time);
+        if (chart.data.labels.length > 20) chart.data.labels.shift(); // keep latest 20 points
+      });
+
+      voltageChart.data.datasets[0].data.push(voltage);
+      if (voltageChart.data.datasets[0].data.length > 20) voltageChart.data.datasets[0].data.shift();
+
+      currentChart.data.datasets[0].data.push(current);
+      if (currentChart.data.datasets[0].data.length > 20) currentChart.data.datasets[0].data.shift();
+
+      socChart.data.datasets[0].data.push(soc > 0 ? soc : 0);
+      if (socChart.data.datasets[0].data.length > 20) socChart.data.datasets[0].data.shift();
+
+      tempChart.data.datasets[0].data.push(temp);
+      if (tempChart.data.datasets[0].data.length > 20) tempChart.data.datasets[0].data.shift();
+
+      // Redraw all charts
+      voltageChart.update();
+      currentChart.update();
+      socChart.update();
+      tempChart.update();
+    }, 1000);
+  </script>
+
+</body>
+</html>
